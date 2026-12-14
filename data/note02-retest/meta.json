@@ -1,0 +1,16 @@
+{
+ "repo": "trevin-creator/autoresearch-mlx@766a25f, Apple M3 Max 36 GB, mlx 0.32.5, DEVICE_BATCH_SIZE 16",
+ "versions": {
+  "base": "train.py at 766a25f",
+  "undo_halve_batch": "TOTAL_BATCH_SIZE = 2**17",
+  "undo_matrix_lr_004": "MATRIX_LR = 0.02",
+  "mlp3x": "MLP hidden 3 * n_embd instead of 4",
+  "no_logit_cap": "remove logits = 15 * tanh(logits / 15)",
+  "silu": "nn.silu instead of relu squared",
+  "warmdown_07": "WARMDOWN_RATIO = 0.7",
+  "weight_decay_01": "WEIGHT_DECAY = 0.1"
+ },
+ "baseline": "base",
+ "fixed_steps": 0,
+ "seed0": 60
+}
