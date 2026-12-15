@@ -1,0 +1,1 @@
+{"id": "A1", "seed": 42, "fixed_steps": 0, "returncode": 0, "started": "2026-12-08 08:27:16", "wall_s": 434.8, "val_bpb": 2.653806, "training_seconds": 347.3, "total_seconds": 434.1, "peak_vram_mb": 7512.5, "num_steps": 7.0, "total_tokens_M": 0.5}

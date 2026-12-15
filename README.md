@@ -90,6 +90,28 @@ Never use fewer than 2 runs a side. At 5 to 6 minutes a run, 8 runs of 8 version
 - `runs_night2.csv`: 116 runs plus warm-ups on 12–13 December. Clean reruns of A and B, six seeds × six repeats at 306 steps, and the re-test. The machine ran about a quarter slower than on night 1.
 - `note02-retest/`: the re-test in this tool's format. `python retest.py report data/note02-retest` reproduces the table above. The versions are described in its `meta.json`; two are kept changes undone, so their sign is flipped relative to the table above.
 
+## The research behind it
+
+Everything behind the note is in this repository, so the findings can be checked and the experiment continued.
+
+- **`article/run-it-again.html`:** Note 02 as published, as one self-contained page with its charts and figures. Open it in a browser. The live version is at [eirnor.com](https://eirnor.com/research/run-it-again).
+- **`article/improvements-from-nothing.html`:** Note 01, the theory the experiment tests. It shows why a greedy keep rule on noisy scores piles up "improvements" even when nothing changes.
+- **`research/README.md`:** where the experiment stands, and how to run each night and rebuild the analysis.
+- **`research/PLAN.md`:** the full design (experiments E0–E4), the reasoning behind it, prior work and open decisions.
+- **Code:**
+  - `research/e0_noise.py` (night 1) and `research/night2.py` (night 2) are the overnight runners.
+  - `analyze_e0.py` and `analyze_night2.py` hold the statistics.
+  - `note/` holds the note's source and build script. `art_note02.py` draws the plates.
+- **`research/results/`:**
+  - every run as JSON lines, with machine details, plus one training log per run;
+  - the analysis output (`analysis.txt`, `analysis.json`);
+  - the runs set aside before analysis, with their logs;
+  - an abandoned attempt on a 16 GB M1 that ran out of memory.
+
+  The console and power logs of each night are in `research/` itself. The CSVs in `data/` are flattened from these files.
+
+`research/` is a copy of `experiments/autoresearch-audit/` in the site's repository, and its README assumes that layout: run its commands from inside `research/`. `note/build_note.py` writes the page into the site's `public/` folder, so it only works there.
+
 ## Cite
 
 P. Titenkov. Run it again. Eirnor research note 02, December 2026. https://eirnor.com/research/run-it-again

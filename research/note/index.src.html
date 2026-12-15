@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+<title>Run it again</title>
+<meta name="description" content="Seven improvements reported by autoresearch, re-run eight times each on one Mac: three hold, one has reversed, three cannot be told from noise. 206 runs show where the noise comes from and what it does to the keep rule.">
+<style>
+{{NOTE01_STYLE}}
+.strip .fig{height:250px}
+.forest .fig{height:300px}
+.seeds .fig{height:260px}
+.tight{margin-top:6px}
+.text td,.text th{white-space:normal;text-align:left}
+.text td.hl{text-align:right;white-space:nowrap}
+</style>
+
+<div class="wrap">
+<header class="masthead">
+<a class="wordmark" href="/" aria-label="Eirnor home">Eirnor<svg class="inscription" viewBox="0 0 27 15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="square"><path d="M5 2v11M1.5 10l7-5M13 2v11M19 13V2l5 3.5-5 3 6 4.5"/></svg></a>
+<nav aria-label="Main navigation">
+<a href="/">Home</a>
+<a href="/research" aria-current="page">Research</a>
+<a href="mailto:hi@eirnor.com">Contact</a>
+</nav>
+</header>
+
+<div class="col">
+<p class="num">Note 02 · December 2026</p>
+<h1>Run it again</h1>
+<p class="byline">Pavel Titenkov · Oslo</p>
+</div>
+<img class="hero" src="{{HERO}}" alt="A stippled tuft of ninety strands rising from one root. Each strand is a training run of the same script. Its sideways drift is how far its loss has moved from the average of all runs at that step.">
+
+<div class="col">
+<p class="lead">Karpathy’s autoresearch lets a coding agent edit a training script, train it for five minutes and keep the edit if the validation score beats the best so far. Each kept edit is trained once. I took seven improvements that the loop has reported and ran each of them eight times against twelve runs of the script without it. Three held up. One had reversed: the change now makes the model worse. The other three could not be told apart from noise. To see why, I ran the unchanged script 116 more times over two nights. The noise has three parts. Rounding differences in the GPU’s arithmetic and the choice of random seed add about 20 to 25 thousandths of a bit per byte each. The five-minute clock adds anything from almost nothing to 38, depending on the state of the machine. A fixed step budget removes the clock’s part: at a fixed step count, the same code gave the same average score on both nights, although the machine ran a quarter slower on the second.</p>
+
+<div class="stats">
+<div class="stat"><b>3 of 7</b><span>reported improvements held up when re-run eight times. One had turned harmful.</span></div>
+<div class="stat"><b>25 → 46</b><span>mbpb: spread (SD) of the same baseline on a calm night and on a slow one. Corrected for steps: 24 and 26.</span></div>
+<div class="stat"><b>12%</b><span>of edits that do nothing are kept in one comparison by the port’s significance rule, rigor.py, which asks for 95% confidence.</span></div>
+</div>
+<p class="note">1 mbpb is a thousandth of a bit per byte. Machine: Apple M3 Max, 36 GB. 206 training runs in all. Details below.</p>
+
+<h2>The loop and the question</h2>
+<p>autoresearch is small on purpose.<sup><a href="#r1">1</a></sup> One file, <span class="m">train.py</span>, holds the model, the optimiser and the training loop, and the agent may change anything in it. Another file fixes the data, the tokenizer and the evaluation, which reports validation bits per byte (<span class="m">val_bpb</span>, lower is better). Training stops after 300 seconds of measured time, so a faster script gets more steps. Karpathy wrote it for one NVIDIA GPU. I use the MLX port for Apple Silicon,<sup><a href="#r2">2</a></sup> which keeps the same rules and the same instructions to the agent, and which publishes its own log of kept changes.</p>
+</div>
+
+<div class="card" id="f1">
+<div class="cap"><i>Fig. 1</i><b>The autoresearch loop</b></div>
+<p class="note">The agent follows a fixed protocol, <span class="m">program.md</span>. Every proposal is trained once and compared with the best single run so far.</p>
+<div class="loop">
+<div class="st"><b>Edit</b><span>the agent changes train.py</span></div>
+<div class="st"><b>Train</b><span>300 s of wall-clock time</span></div>
+<div class="st"><b>Score</b><span>val_bpb on a fixed shard</span></div>
+<div class="st"><b>Compare</b><span>with the best run so far</span></div>
+<div class="st dark"><b>Keep or revert</b><span>git commit or git reset</span></div>
+</div>
+<div class="back"><span>↺ “loop forever”, about 9 an hour</span><span>log: one row per run in results.tsv</span></div>
+<div class="sealed">Nothing in the loop trains a kept change a second time.</div>
+</div>
+
+<div class="col">
+<p>The keep rule is the record rule from Note 01.<sup><a href="#r3">3</a></sup> If every edit does nothing, the expected number of kept edits after T proposals is H<sub>T+1</sub> − 1: 4.2 for a night of 100 proposals, whatever the score distribution. The gain logged for them is about σ·e<sub>T+1</sub>, or 2.51σ at T = 100, where σ is the spread between runs of identical code. That is the theory. This note asks what it means in practice, in three questions:</p>
+<ol class="rules">
+<li><b>Do reported improvements survive a re-run?</b> This is the question that matters to anyone who uses the loop’s output.</li>
+<li><b>How large is σ, and where does it come from?</b> The answer decides what can be done about it.</li>
+<li><b>Does the port’s fix work?</b> The port ships <span class="m">rigor.py</span>, a stricter keep rule, for exactly this problem.</li>
+</ol>
+
+<h2>Two nights, 206 runs</h2>
+<p>All runs used one machine, one batch size and the port’s public <span class="m">train.py</span> at commit 766a25f. I patched a copy of it in two ways only: an environment variable sets the seed, and an optional switch stops training after a fixed number of steps, with the learning-rate schedule following the step count instead of the clock. Conditions were interleaved through each night, so that drift in the machine hit all of them alike.</p>
+</div>
+
+<div class="card" id="f2">
+<div class="cap"><i>Fig. 2</i><b>What ran</b></div>
+<div class="scroll"><table class="stack text">
+<thead><tr><th>Night</th><th>Set</th><th>Runs</th><th>What varies</th><th>Question</th></tr></thead>
+<tbody>
+<tr><td>1</td><td data-l="Set">A, unchanged</td><td data-l="Runs">30</td><td data-l="What varies">nothing; seed 42, 5-minute clock</td><td data-l="Question">σ as the loop sees it</td></tr>
+<tr><td>1</td><td data-l="Set">B, seeds</td><td data-l="Runs">30</td><td data-l="What varies">seed 1 to 30</td><td data-l="Question">what the seed adds</td></tr>
+<tr><td>1</td><td data-l="Set">C, fixed steps</td><td data-l="Runs">30</td><td data-l="What varies">nothing; seed 42, 306 steps</td><td data-l="Question">σ without the clock</td></tr>
+<tr><td>2</td><td data-l="Set">A and B again</td><td data-l="Runs">12 + 12</td><td data-l="What varies">as on night 1; B uses seeds 61 to 72</td><td data-l="Question">does σ hold across nights?</td></tr>
+<tr><td>2</td><td data-l="Set">Nested seeds</td><td data-l="Runs">36</td><td data-l="What varies">6 seeds × 6 repeats, 306 steps</td><td data-l="Question">seed versus rounding</td></tr>
+<tr><td>2</td><td data-l="Set">Re-test</td><td data-l="Runs">7 × 8</td><td data-l="What varies">one edit each, seeds 61 to 68</td><td data-l="Question">do the improvements hold?</td></tr>
+</tbody>
+</table></div>
+<p class="note">Night 1: 10–11 December 2026, in the order A, B, C repeated. Night 2: 12–13 December, in shuffled rounds that each held at most one run of every condition. Each run takes about 5.3 minutes.</p>
+</div>
+
+<div class="col">
+<h2>Seven improvements, run again</h2>
+<p>The port’s published log keeps three changes on its way from the default script to the current one: a halved batch (−78 mbpb), a higher matrix learning rate (−55) and a shallower model (−726).<sup><a href="#r2">2</a></sup> The last is beyond doubt. The first two were each logged from one run. The current <span class="m">train.py</span> contains both, so I tested them by undoing them: back to a batch of 2<sup>17</sup> tokens, and back to a matrix learning rate of 0.02. The log does not give the earlier rate, so 0.02 is my assumption. The port’s README also lists changes that won repeatedly in its longer overnight runs. I turned five of them into one concrete edit each, with values of my choosing: a SiLU activation, no cap on the logits, an MLP three times the model width instead of four, a longer learning-rate decay (the last 70% of training instead of 50%) and weight decay 0.1 instead of 0.2.</p>
+<p>Each edit ran eight times, with seeds 61 to 68, against twelve runs of the unchanged script with seeds 61 to 72. The figure shows every edit in the direction it was claimed to help, so a dot left of zero means the change improved that run.</p>
+</div>
+
+<div class="card forest" id="f3">
+<div class="cap"><i>Fig. 3</i><b>Three hold, one has reversed, three are lost in the noise</b></div>
+<p class="note">Effect of applying each claimed improvement, in mbpb against the mean of 12 baseline runs. Negative is better. Dots: single runs. Bar: 90% Welch interval for the mean.</p>
+<div class="fig" id="c3"></div>
+<div class="scroll tight"><table class="stack">
+<thead><tr><th>Change</th><th>Source</th><th class="hl">Effect,<br>mbpb</th><th>90% interval</th><th>One run<br>wins</th><th>Verdict</th></tr></thead>
+<tbody id="t3"></tbody>
+</table></div>
+<p class="note">Source: the port’s published log (with the gain it logged) or its README. One run wins: share of all pairs in which a single run with the change scores lower than a single run without it, which is the comparison the loop makes. Verdict: an effect counts as established when its two-sided Welch p is below 0.05/7.</p>
+</div>
+
+<div class="col">
+<p>Three changes hold with room to spare. The halved batch is the largest effect in the set, 265 mbpb, and the reason is mechanical: at the same token throughput, half the batch means twice the optimiser steps in five minutes. SiLU gains 114 mbpb at the same step count. Removing the logit cap gains 82, but those runs also got 39 more steps than the baseline, because the cap costs time on this machine. At the 2.7 mbpb a step measured below, speed alone could account for all of it. Under a clock, a change that makes training faster is scored as a better model, and the gain may not transfer to a machine where the cap is cheap.</p>
+<p>One change has reversed. The port kept the higher matrix learning rate, 0.04, when its model was twice as deep. In the current script, going back to 0.02 is better by 113 mbpb, and a single run at 0.04 beats a single run at 0.02 in 2% of pairs. Nothing in the loop would notice. A kept change is scored once, against the script as it was at that moment. Later changes alter the model around it, and the log keeps reporting the old gain.</p>
+<p>The other three are unresolved. Their intervals cover zero, and with eight runs a side this test can only rule out effects of more than about 60 to 80 mbpb. The longer decay and the lower weight decay both lean harmful. They are also where the single-run comparison misleads most: a change that does nothing wins it half the time, and the weight-decay change, which more likely hurts than helps, wins it 28% of the time. The port’s README already notes that some wins from one machine did not carry over to another. That is one reading of these three. Noise is another. With one run per decision, the loop cannot tell them apart.</p>
+
+<h2>Where the noise comes from</h2>
+<p>To understand the re-test, it helps to take the noise apart. On the first night I ran the unchanged script 90 times in three arms.</p>
+</div>
+
+<div class="card strip" id="f4">
+<div class="cap"><i>Fig. 4</i><b>Ninety scores for code that never changed</b></div>
+<p class="note">Night 1. Each dot is one run. Bar: mean ± one SD. Lower is better.</p>
+<div class="fig" id="c4"></div>
+<div class="scroll tight"><table class="stack">
+<thead><tr><th>Arm</th><th>Runs</th><th>Mean</th><th class="hl">SD, mbpb</th><th>90% interval</th><th>Steps</th></tr></thead>
+<tbody id="t4"></tbody>
+</table></div>
+<p class="note">The 90% interval for the SD is a bootstrap over runs. Steps: fewest and most in a run.</p>
+</div>
+
+<div class="col">
+<p>The unchanged script scored anywhere from 1.666 to 1.882. Arm A, which is exactly what the loop sees when an edit does nothing, has an SD of 52.9 mbpb (90% interval 39 to 63). The spread is lopsided: most runs fall between 1.70 and 1.79, and three land near 1.88. One of those, A2, overlapped with my own use of the machine and got only 247 steps. Without it the SD is 48.2. Fixing the step count (C) cuts the SD to 33.3, so much of the spread survives without any timing at all.</p>
+
+<h3>Rounding</h3>
+<p>The training logs show where it starts. Arms A and C begin from the same weights and read the same batches in the same order. At step 0 their loss is identical to the last printed digit. By step 5 the runs differ in the fourth decimal place. The gap grows tenfold by step 10, sevenfold more by step 25 and fivefold more by step 50.</p>
+</div>
+
+<div class="card" id="f5">
+<div class="cap"><i>Fig. 5</i><b>Identical runs come apart in the first fifty steps, and that decides the final score</b></div>
+<p class="note">Night 1. Left: SD of the training loss across the 30 runs of each arm, steps 5 to 100, log scale. It stays flat after step 100. Right: correlation between a run’s training loss at that step and its final val_bpb, all 90 runs.</p>
+<div class="legend" id="lg5"></div>
+<div class="pair">
+<div><p class="sub">Spread of training loss</p><div class="fig" id="c5a"></div></div>
+<div><p class="sub">Correlation with final score</p><div class="fig" id="c5b"></div></div>
+</div>
+</div>
+
+<div class="col">
+<p>A GPU adds numbers in an order that can change from run to run, and floating-point addition is not exactly associative. Training amplifies those last-digit differences until the runs follow visibly different paths. Summers and Dinneen found the same for image classifiers: changing a single bit of the initial weights produced about as much run-to-run variation as all the usual sources of randomness together.<sup><a href="#r4">4</a></sup> The path is mostly settled early. A run’s loss at step 50 already correlates 0.60 with its final score, and at step 100 the correlation is 0.83. The runs that end near 1.88 fell behind around step 25 and never caught up. There are no loss spikes: no run’s loss rises by more than 0.05 from one step to the next.</p>
+
+<h3>The seed</h3>
+<p>On the first night, runs with different seeds (B, SD 24.9) spread no more than runs with one seed and fixed steps (C, 33.3). Arm A, with seed 42 under the clock, spread more than both. That pattern cannot be right if seed 42 is a typical seed, because the spread across seeds already contains each seed’s own run-to-run noise. So on the second night I ran six seeds six times each at the same fixed 306 steps.</p>
+</div>
+
+<div class="card seeds" id="f6">
+<div class="cap"><i>Fig. 6</i><b>The seed matters, and seed 42 is an ordinary one</b></div>
+<p class="note">Night 2, fixed 306 steps. Each mark is one run; tick: mean of the seed. Seed 42 is the one the loop always uses.</p>
+<div class="fig" id="c6"></div>
+</div>
+
+<div class="col">
+<p>Seed 42 is ordinary. Its runs spread by 25 mbpb against a pooled 23 for the other five seeds, a difference well within chance (permutation test, p = 0.37). Its mean, 1.7375, matches arm C’s 1.7351 from the first night (a difference of 2.4 ± 12 mbpb): fixed-step runs reproduced across nights although the machine ran a quarter slower on the second. But the seed does matter. The means of the six seeds differ by more than their repeats allow (p = 0.001). Rounding alone gives a within-seed SD of 23.5 mbpb (90% interval 19.5 to 30.0), and the seed adds a between-seed SD of about 20. Six seeds give that second figure only roughly. Seeds matter a great deal in other settings too.<sup><a href="#r5">5</a>,<a href="#r6">6</a></sup> Together the two imply about 31 mbpb across seeds at fixed steps, so the first night’s arm B, at 24.9 even under the clock, was on the calm side, at the edge of its uncertainty.</p>
+
+<h3>The clock</h3>
+<p>Under the five-minute limit, a run that gets more steps ends lower. On the first night most runs got 290 to 301 steps, and each step was worth 2.2 ± 0.6 mbpb. The second night was different. The machine ran about a quarter slower, probably from heat, and its step counts varied three times as much: arm B’s step SD went from 4 to 13. The same arm’s score SD went from 24.9 to 45.9.</p>
+</div>
+
+<div class="card" id="f7">
+<div class="cap"><i>Fig. 7</i><b>Under the time limit, the score follows the step count, across nights</b></div>
+<p class="note">Each mark is one run of the unchanged script. Line: least-squares fit to night 1’s arms A and B, extended (dashed) beyond its range. Arm C always runs 306 steps.</p>
+<div class="legend" id="lg7"></div>
+<div class="fig" id="c7"></div>
+</div>
+
+<div class="col">
+<p>The first night’s fit, extended 50 steps beyond the range it was fitted on, predicts the second night’s seed-42 mean from its step counts as 1.8687. The runs averaged 1.8691. For the varied seeds it overshoots by 35 mbpb. Correcting each run for its step count brings the second night’s arm B down from 45.9 to 25.6, next to the first night’s 24.1. So the clock’s share of σ is not a property of the code. It is a property of the machine on the night: close to nothing on a calm night, and the largest part of the spread on a slow one. One puzzle remains. After correcting for steps, seed 42 under the clock still spreads more than the varied seeds on both nights (45 against 24, then 36 against 26), although at fixed steps it does not. On the first night the difference held even without the three runs with unusual step counts (p = 0.007); on the second it is not significant (p = 0.17). I cannot explain it.</p>
+</div>
+
+<div class="card" id="f8">
+<div class="cap"><i>Fig. 8</i><b>The noise budget</b></div>
+<div class="scroll"><table class="stack text">
+<thead><tr><th>Source</th><th class="hl">SD, mbpb</th><th>Measured by</th></tr></thead>
+<tbody>
+<tr><td>Rounding in GPU arithmetic</td><td class="hl" data-l="SD, mbpb">23.5</td><td data-l="Measured by">repeats of one seed at fixed steps, 6 seeds × 6 (90% interval 19.5–30.0)</td></tr>
+<tr><td>Initial weights (seed)</td><td class="hl" data-l="SD, mbpb">≈ 20</td><td data-l="Measured by">spread of the seed means beyond what repeats allow; 6 seeds, rough</td></tr>
+<tr><td>Steps under the clock</td><td class="hl" data-l="SD, mbpb">6 to 38</td><td data-l="Measured by">variance removed by correcting arm B for steps; night 1 calm (step SD 4), night 2 slow (step SD 13)</td></tr>
+</tbody>
+</table></div>
+<p class="note">The sources add as variances. On a calm night, a loop with a fixed seed sees mostly rounding; on a slow night, mostly the clock.</p>
+</div>
+
+<div class="col">
+<h2>What the keep rule does with this</h2>
+<p>For a whole loop the relevant number is arm A’s σ, 52.9 mbpb, because arm A is exactly how the loop scores an edit. Put into Note 01’s formulas, a night of 100 edits that do nothing keeps 4.2 of them and logs a gain of 2.51σ, or 133 mbpb. As a check on real data, I treated the 30 A runs as a loop of 29 null edits and replayed them in 20,000 random orders. The loop kept 3.00 on average, against the theory’s 2.99.</p>
+<p>The port offers <span class="m">rigor.py</span> as a fix.<sup><a href="#r2">2</a></sup> It trains each edit three times and keeps it if a bootstrap estimate of P(new mean &lt; best mean) reaches 0.95. To save time it discards an edit after one run if that run is no better than the best mean. Its docstring calls the three runs “seeds”, but <span class="m">train.py</span> fixes the seed, so they are three repeats of arm A. I simulated its decisions on null edits by resampling the 30 A runs and from a normal distribution with σ = 52.9 mbpb. For comparison I added a one-sided Welch t test at 5%, with the same three runs and the same early discard.</p>
+</div>
+
+<div class="card" id="f9">
+<div class="cap"><i>Fig. 9</i><b>Three keep rules on edits that do nothing</b></div>
+<p class="note">Every edit does nothing. Normal model with σ = 52.9 mbpb, 4,000 loops of 100 edits per rule. One comparison pits a null edit against a fresh incumbent. Logged gain is the improvement, in mbpb, that the loop reports after 100 edits.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Rule</th><th>Runs per<br>edit</th><th class="hl">Kept in one<br>comparison</th><th>Kept<br>per 100</th><th>Loops with<br>a keep</th><th>Logged<br>gain</th></tr></thead>
+<tbody id="t9"></tbody>
+</table></div>
+<p class="note">Resampling the 30 A runs instead gives 12.9% for rigor.py and 3.3% for Welch in one comparison. Whole loops cannot be resampled the same way, because 30 values put a floor under the lowest score.</p>
+</div>
+
+<div class="col">
+<p>In a single comparison <span class="m">rigor.py</span> keeps a null edit 12.2% of the time, about two and a half times the 5% its threshold suggests. With three runs on each side the bootstrap underestimates the spread of a mean by about a fifth, because it uses the plug-in variance, and it treats the result as if the spread were known exactly. A t test pays for both, which is why its cutoff with so few runs is much stricter. Over a night the port’s rule still does far better than single-run acceptance: about one false keep per 100 null edits instead of 4.2. But 78% of loops still keep at least one edit that does nothing. Jalaian and Dasari report the same order of inflation, 12.1% against a nominal 5%, when σ comes from five calibration runs.<sup><a href="#r7">7</a></sup> The stricter test has its own cost: it misses most real gains.</p>
+</div>
+
+<div class="card" id="f10">
+<div class="cap"><i>Fig. 10</i><b>How often each rule keeps an edit that really helps</b></div>
+<p class="note">Probability of keeping one edit with the given true gain, against a fresh incumbent. At zero gain the curve is the false-keep rate. Normal model, σ = 52.9 mbpb, 20,000 trials per point.</p>
+<div class="legend" id="lg10"></div>
+<div class="fig" id="c10"></div>
+</div>
+
+<div class="col">
+<p>An edit that truly improves the score by one σ, about 50 mbpb, is kept by single-run acceptance 76% of the time, but a null edit is kept 50% of the time. <span class="m">rigor.py</span> keeps the real gain 48% of the time, and the Welch test 22%. To confirm a gain of one σ with a 5% one-sided test and 80% power takes about 13 runs of each version, a bit over two hours of training per proposal. The re-test above used eight and twelve. At five minutes per decision, the loop on this machine can reliably see only large changes, like the batch and the depth in the port’s log.</p>
+</div>
+
+<img class="art" src="{{PLATE}}" alt="Ninety stippled loss curves running from upper left to lower right as a braid, with a few strands running high the whole way.">
+<p class="artcap">The 90 loss curves of night 1 from step 40 to the end. The strands that run high are the runs that fell behind early.</p>
+
+<div class="col">
+<h2>What this means</h2>
+<p>Three findings go beyond the theory in Note 01. First, a kept change is not a stable fact. The learning-rate change was a real or lucky gain once, and it is a loss in the script that now carries it, because everything around it changed. A log of single-run gains, each measured against a different script, does not add up to an account of what helps. Second, σ is not a constant of the benchmark. It doubled from one night to the next with no change to the code, because the clock turns the machine’s state into score. A noise figure measured once, or on someone else’s machine, can be off by a factor of two. Third, under a clock, speed and quality arrive as one number. The logit cap shows a large gain that may be pure speed, which is a fine thing to find, but a different thing from a better model.</p>
+<p>Four changes would make the loop’s output trustworthy at modest cost:</p>
+<ol class="rules">
+<li><b>Decide on a fixed step budget, and report speed separately.</b> At fixed steps, the same code gave the same average on two nights while the machine’s speed changed by a quarter. Speed is worth measuring, but as throughput, not folded into the score.</li>
+<li><b>Re-run what you keep, and re-run the stack.</b> Before reporting a night’s gains, train the final script and each kept change undone, several times each, interleaved. That is how the learning-rate reversal shows up, and it costs one night for a handful of keeps.</li>
+<li><b>Vary the seed.</b> A fixed seed does not make runs repeatable, since rounding scrambles them within fifty steps. It only makes every comparison depend on one draw of the initial weights. Different seeds per run measure the change, not the seed.</li>
+<li><b>If you gate on significance, use a test that knows n is small.</b> A bootstrap with three runs a side is anti-conservative. A t test holds its level but misses most gains below 2σ. More runs per decision are the only real cure.</li>
+</ol>
+
+<h2>Limits of this note</h2>
+<p>Everything here comes from one machine, one model size and one starting script. Each run gets 240 to 300 optimiser steps, so one step is a third of a percent of training or more. On a large NVIDIA GPU a run gets many more steps, and both the spread and the clock’s share may be smaller. MLX on Apple Silicon may also be more or less deterministic than CUDA.</p>
+<p>The re-test ran on the slow night, at about 240 steps per run against about 300 when the port kept its changes, and the effects may depend on that. Five of the seven edits are my concrete versions of changes the README names only loosely, and the earlier learning rate of 0.02 is an assumption. A failed re-test can therefore mean that a change did not transfer to this machine, this script or my values, as well as that its first result was noise. Eight runs per edit resolve only effects above about 60 to 80 mbpb. The rule simulations use night 1’s σ for arm A and treat scores as normal, while the real spread is lopsided with a tail of bad runs. No agent ran in any of this. The runs are the ingredients of the loop, not the loop itself.</p>
+
+<h2>What comes next</h2>
+<p>The next step is the loop itself: let an agent run autoresearch for a night on this machine with the original keep rule, log every proposal, and then re-run each kept change, its parent and the final stack eight times at a fixed step budget. That will show how many of a real night’s keeps survive, how much of the logged gain is left, and whether a fixed-step keep rule changes what the agent finds.</p>
+
+<h2>Method and code</h2>
+<p class="note" style="font-size:14px">Upstream: trevin-creator/autoresearch-mlx at commit 766a25f (MIT), mlx 0.32.5, Python 3.11, macOS 27.2, Apple M3 Max with 36 GB, DEVICE_BATCH_SIZE 16, optimiser batch 2<sup>16</sup> tokens, depth 4, 11.5M parameters, peak memory 7.6 GB. Data: 10 ClimbMix training shards and the pinned validation shard, as prepared by the port. Patches to a copy of train.py: seed from an environment variable, and an optional fixed step count that also drives the learning-rate schedule. Night 1: 90 runs from 22:34 to 06:24 on 10–11 December 2026 in the order A, B, C repeated, with A1–A3 first; no drift with run order in any arm. Night 2: 116 runs from 20:11 to 07:08 on 12–13 December in shuffled rounds, each process starting with a warm-up run that is not counted; while the battery charged, only fixed-step runs, whose result does not depend on speed, were scheduled. Two clock runs made on a 60 W charger or while the battery charged were set aside before analysis and are kept in the data. Edit effects: Welch intervals and two-sided p-values against the 12 baseline runs; pairing by seed changed no estimate by more than 2 mbpb. Seed effect: one-way random-effects decomposition and a permutation test on F with 20,000 shuffles. Spread comparisons: permutation tests on absolute deviations from each arm’s median. Step correction: least-squares slope pooled over arms A and B of the same night. Rule simulations: exact bootstrap over all 27 × 27 resample pairs, Welch–Satterthwaite degrees of freedom, fixed seeds. Runners, logs, analysis, every run and a one-file tool for re-testing your own kept changes: <a href="https://github.com/titenkov/autoresearch-retest">github.com/titenkov/autoresearch-retest</a> (MIT).</p>
+
+<h2>References</h2>
+<ol class="refs">
+<li id="r1">A. Karpathy. autoresearch. GitHub repository, github.com/karpathy/autoresearch. Retrieved December 2026.</li>
+<li id="r2">trevin-creator. autoresearch-mlx: an Apple Silicon (MLX) port of autoresearch. GitHub repository, github.com/trevin-creator/autoresearch-mlx, commit 766a25f. Retrieved December 2026.</li>
+<li id="r3">P. Titenkov. <a href="/research/improvements-from-nothing">Improvements from nothing</a>. Eirnor research note 01, September 2026.</li>
+<li id="r4">C. Summers, M. J. Dinneen. Nondeterminism and instability in neural network optimization. ICML 2021, PMLR 139, 9913–9922.</li>
+<li id="r5">D. Picard. torch.manual_seed(3407) is all you need: on the influence of random seeds in deep learning architectures for computer vision. arXiv:2109.08203, 2021.</li>
+<li id="r6">X. Bouthillier et al. Accounting for variance in machine learning benchmarks. MLSys 2021.</li>
+<li id="r7">B. Jalaian, V. R. Dasari. Your research loop is measuring noise: accept rules for autonomous experimentation. NeurIPS 2026 Workshop on AI for Science.</li>
+</ol>
+<p class="foot">Eirnor is a small AI research lab in Oslo studying recursive self-improvement for science. Corrections and feedback are welcome: <a href="mailto:hi@eirnor.com">hi@eirnor.com</a>.</p>
+</div>
+<footer class="lab-footer"><span>Eirnor · Norway</span><a href="mailto:hi@eirnor.com">hi@eirnor.com</a></footer>
+</div>
+
+<script>
+{
+const D = {{DATA}};
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const f1 = (x, d = 1) => (x < 0 ? "−" : "") + Math.abs(x).toFixed(d);
+const sg = (x, d = 0) => (Math.round(x) > 0 ? "+" : "") + f1(x, d);
+
+/* ---------- tiny chart helper (from Note 01, plus a log y axis) ---------- */
+function chart(el, opt) {
+  const draw = () => {
+    const W = el.clientWidth, H = el.clientHeight;
+    const m = {l: opt.l ?? 40, r: opt.r ?? 14, t: 10, b: 30};
+    const iw = W - m.l - m.r, ih = H - m.t - m.b;
+    const lg = v => Math.log10(v);
+    const X = v => m.l + (v - opt.x[0]) / (opt.x[1] - opt.x[0]) * iw;
+    const Y = opt.logy
+      ? v => m.t + ih - (lg(v) - lg(opt.y[0])) / (lg(opt.y[1]) - lg(opt.y[0])) * ih
+      : v => m.t + ih - (v - opt.y[0]) / (opt.y[1] - opt.y[0]) * ih;
+    let s = "";
+    opt.yt.forEach(v => { s += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${m.l - 6}" y="${Y(v) + 4}" text-anchor="end">${opt.yf ? opt.yf(v) : v}</text>`; });
+    const xt = W < 170 && opt.xt.length > 3 ? opt.xt.filter((_, i) => i % 2 === 0) : opt.xt;
+    xt.forEach(v => { s += `<text x="${X(v)}" y="${H - 8}" text-anchor="middle">${opt.xf ? opt.xf(v) : v}</text>`; });
+    opt.series.forEach(se => {
+      if (se.line) {
+        const d = se.pts.map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + "," + Y(p[1]).toFixed(1)).join("");
+        s += `<path d="${d}" fill="none" stroke="${se.color}" stroke-width="${se.w ?? 2}" ${se.dash ? `stroke-dasharray="${se.dash}"` : ""} stroke-linejoin="round"/>`;
+      }
+      if (se.mark) se.pts.forEach(p => { s += markSvg(se.mark, X(p[0]) + (se.dx ?? 0), Y(p[1]) + (p[2] ?? 0)); });
+      if (se.label) { const p = se.pts[se.pts.length - 1]; s += `<text class="k" x="${X(p[0]) - 4}" y="${Y(p[1]) + (se.ly ?? -8)}" text-anchor="end">${se.label}</text>`; }
+    });
+    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${opt.aria}">${s}</svg>`;
+    if (opt.tip) hover(el, opt, X, Y, m, W, H);
+  };
+  const ro = new ResizeObserver(draw); ro.observe(el);
+}
+function markSvg(k, x, y) {
+  if (k === "dot") return `<circle cx="${x}" cy="${y}" r="4" fill="var(--g6)" stroke="var(--bg)" stroke-width="2"/>`;
+  if (k === "ring") return `<circle cx="${x}" cy="${y}" r="4" fill="var(--bg)" stroke="var(--g5)" stroke-width="1.6"/>`;
+  if (k === "plus") return `<path d="M${x - 4} ${y}h8M${x} ${y - 4}v8" stroke="var(--g4)" stroke-width="1.8"/>`;
+  return `<rect x="${x - 3.6}" y="${y - 3.6}" width="7.2" height="7.2" fill="var(--g3)" stroke="var(--bg)" stroke-width="1.5"/>`;
+}
+function hover(el, opt, X, Y, m, W, H) {
+  const tip = document.createElement("div"); tip.className = "tip"; tip.hidden = true; el.appendChild(tip);
+  const xs = opt.tip.x;
+  el.onpointermove = e => {
+    const r = el.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
+    let i = 0, best = 1e9;
+    xs.forEach((v, j) => { const d = Math.abs(X(v) - px) + (opt.tip.y2 ? Math.abs(Y(opt.tip.y(j)) - py) : 0); if (d < best) { best = d; i = j; } });
+    tip.textContent = opt.tip.text(i);
+    tip.style.left = Math.min(Math.max(X(xs[i]), 80), W - 80) + "px";
+    tip.style.top = Y(opt.tip.y(i)) + "px";
+    tip.hidden = false;
+  };
+  el.onpointerleave = () => { tip.hidden = true; };
+}
+const legendItem = (k, label) => {
+  const sym = k.startsWith("line") ? `<svg viewBox="0 0 26 10"><line x1="0" x2="26" y1="5" y2="5" stroke="${k === "line-soft" ? "var(--g3)" : k === "line-mid" ? "var(--g4)" : "var(--g6)"}" stroke-width="${k === "line-soft" ? 4 : 2}" ${k === "line-dash" ? 'stroke-dasharray="4 3"' : ""}/></svg>`
+    : `<svg viewBox="0 0 26 10">${markSvg(k, 13, 5)}</svg>`;
+  return `<span>${sym}${label}</span>`;
+};
+const armName = {A: "A unchanged", B: "B seeds", C: "C fixed steps"};
+const armMark = {A: "dot", B: "ring", C: "sq"};
+
+/* ---------- Fig 3 re-test ---------- */
+{
+  const E = D.edits, n = E.length, row = i => n - 1 - i + 0.5;
+  const jit = j => ((j * 37) % 11 - 5) * 1.6;
+  chart(document.getElementById("c3"), {
+    aria: "Effect of each claimed improvement on val_bpb, with single runs and 90% intervals", x: [-400, 200], y: [0, n], l: 118,
+    yt: E.map((_, i) => row(i)), yf: v => E[n - 1 - Math.round(v - 0.5)].label,
+    xt: [-400, -300, -200, -100, 0, 100, 200], xf: v => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v),
+    series: [
+      {line: true, color: "var(--g3)", w: 1, pts: [[0, 0], [0, n]]},
+      ...E.map((e, i) => ({mark: "ring", pts: e.runs.map((v, j) => [v, row(i), jit(j)])})),
+      ...E.map((e, i) => ({line: true, color: "var(--g6)", w: 2, pts: [[e.lo, row(i) - 0.32], [e.hi, row(i) - 0.32]]})),
+      ...E.map((e, i) => ({mark: "dot", pts: [[e.eff, row(i) - 0.32]]}))],
+    tip: {x: E.map(e => e.eff), y: i => row(i), y2: true, text: i => `${E[i].label}: ${f1(E[i].eff, 0)} mbpb (90% ${f1(E[i].lo, 0)} to ${f1(E[i].hi, 0)})`}
+  });
+  document.getElementById("t3").innerHTML = E.map(e =>
+    `<tr><td>${e.label}</td><td data-l="Source">${e.src}</td><td class="hl" data-l="Effect, mbpb">${sg(e.eff)}</td><td data-l="90% interval">${sg(e.lo)} to ${sg(e.hi)}</td><td data-l="One run wins">${Math.round(100 * e.win)}%</td><td data-l="Verdict">${e.verdict}</td></tr>`).join("");
+}
+
+/* ---------- Fig 4 strip ---------- */
+{
+  const rows = {A: 2.5, B: 1.5, C: 0.5}, jit = id => ((parseInt(id.slice(1)) * 37) % 11 - 5) * 2.2;
+  const runs = D.runs;
+  chart(document.getElementById("c4"), {
+    aria: "Final val_bpb of every night-1 run, by arm", x: [1.65, 1.90], y: [0, 3], l: 92,
+    yt: [0.5, 1.5, 2.5], yf: v => armName[{0.5: "C", 1.5: "B", 2.5: "A"}[v]],
+    xt: [1.65, 1.70, 1.75, 1.80, 1.85, 1.90], xf: v => v.toFixed(2),
+    series: [
+      ...["A", "B", "C"].map(g => ({mark: armMark[g], pts: runs.filter(r => r[0][0] === g).map(r => [r[1], rows[g], jit(r[0])])})),
+      ...["A", "B", "C"].map(g => { const a = D.arms[g]; return {line: true, color: "var(--g6)", w: 1.5, pts: [[a.mean - a.sd, rows[g] - 0.36], [a.mean + a.sd, rows[g] - 0.36]]}; }),
+      ...["A", "B", "C"].map(g => { const a = D.arms[g]; return {line: true, color: "var(--g6)", w: 1.5, pts: [[a.mean, rows[g] - 0.30], [a.mean, rows[g] - 0.42]]}; })],
+    tip: {x: runs.map(r => r[1]), y: i => rows[runs[i][0][0]], y2: true, text: i => `${runs[i][0]}: val_bpb ${runs[i][1].toFixed(4)}, ${runs[i][2]} steps`}
+  });
+  document.getElementById("t4").innerHTML = ["A", "B", "C"].map(g => { const a = D.arms[g];
+    return `<tr><td>${armName[g]}</td><td data-l="Runs">${a.n}</td><td data-l="Mean">${a.mean.toFixed(4)}</td><td class="hl" data-l="SD, mbpb">${(1000 * a.sd).toFixed(1)}</td><td data-l="90% interval">${(1000 * a.lo).toFixed(0)}–${(1000 * a.hi).toFixed(0)}</td><td data-l="Steps">${a.smin === a.smax ? a.smin : a.smin + "–" + a.smax}</td></tr>`; }).join("");
+}
+
+/* ---------- Fig 5 divergence ---------- */
+{
+  const dv = D.div;
+  document.getElementById("lg5").innerHTML = legendItem("line", "A unchanged") + legendItem("line-mid", "B seeds") + legendItem("line-dash", "C fixed steps");
+  const style = {A: {color: "var(--g6)"}, B: {color: "var(--g4)"}, C: {color: "var(--g6)", dash: "4 3"}};
+  chart(document.getElementById("c5a"), {
+    aria: "Standard deviation of training loss across runs by step, log scale", logy: true, x: [0, 100], y: [1e-4, 0.3], l: 50,
+    yt: [1e-4, 1e-3, 1e-2, 1e-1], yf: v => String(v),
+    xt: [0, 25, 50, 75, 100],
+    series: ["B", "C", "A"].map(g => ({line: true, ...style[g], pts: dv.steps.map((s, i) => [s, dv[g][i]]).filter(p => p[0] > 0 && p[0] <= 100)})),
+    tip: {x: dv.steps.slice(1, 21), y: i => dv.A[i + 1], text: i => `step ${dv.steps[i + 1]}: SD A ${dv.A[i + 1].toFixed(4)}, B ${dv.B[i + 1].toFixed(4)}, C ${dv.C[i + 1].toFixed(4)}`}
+  });
+  const cr = D.corr;
+  chart(document.getElementById("c5b"), {
+    aria: "Correlation of training loss at a step with final val_bpb", x: [0, 210], y: [0, 1], yt: [0, 0.25, 0.5, 0.75, 1],
+    xt: [0, 50, 100, 150, 200],
+    series: [{line: true, color: "var(--g6)", pts: cr.k.map((k, i) => [k, cr.r[i]])}, {mark: "dot", pts: cr.k.map((k, i) => [k, cr.r[i]])}],
+    tip: {x: cr.k, y: i => cr.r[i], text: i => `step ${cr.k[i]}: r = ${cr.r[i].toFixed(2)}`}
+  });
+}
+
+/* ---------- Fig 6 nested seeds ---------- */
+{
+  const S = D.seeds, n = S.length, row = i => n - 1 - i + 0.5, jit = j => ((j * 37) % 11 - 5) * 1.8;
+  chart(document.getElementById("c6"), {
+    aria: "Final val_bpb of six repeats for each of six seeds at fixed steps", x: [1.68, 1.84], y: [0, n], l: 64,
+    yt: S.map((_, i) => row(i)), yf: v => "seed " + S[n - 1 - Math.round(v - 0.5)].seed,
+    xt: [1.68, 1.72, 1.76, 1.80, 1.84], xf: v => v.toFixed(2),
+    series: [
+      ...S.map((s, i) => ({mark: s.seed === 42 ? "dot" : "ring", pts: s.runs.map((v, j) => [v, row(i), jit(j)])})),
+      ...S.map((s, i) => ({line: true, color: "var(--g6)", w: 1.5, pts: [[s.mean, row(i) - 0.38], [s.mean, row(i) + 0.38]]}))],
+    tip: {x: S.map(s => s.mean), y: i => row(i), y2: true, text: i => `seed ${S[i].seed}: mean ${S[i].mean.toFixed(4)}, SD ${S[i].sd.toFixed(1)} mbpb`}
+  });
+}
+
+/* ---------- Fig 7 steps vs score, both nights ---------- */
+{
+  const runs = D.runs, f = D.fit, n2 = D.n2clock;
+  document.getElementById("lg7").innerHTML = ["A", "B", "C"].map(g => legendItem(armMark[g], "Night 1 " + armName[g])).join("") + legendItem("plus", "Night 2 A and B") + legendItem("line", "Fit, night 1");
+  const all = [...runs.map(r => [r[0], r[2], r[1]]), ...n2.map(r => ["n2 " + r[0], r[2], r[1]])];
+  chart(document.getElementById("c7"), {
+    aria: "Final val_bpb against number of training steps, both nights", x: [205, 330], y: [1.65, 1.95], l: 46,
+    yt: [1.65, 1.70, 1.75, 1.80, 1.85, 1.90, 1.95], yf: v => v.toFixed(2), xt: [210, 240, 270, 300, 330],
+    series: [
+      {line: true, color: "var(--g6)", w: 1.5, dash: "4 3", pts: [[207, f.a + f.b * 207], [247, f.a + f.b * 247]]},
+      {line: true, color: "var(--g6)", w: 1.5, pts: [[247, f.a + f.b * 247], [326, f.a + f.b * 326]]},
+      {mark: "plus", pts: n2.map(r => [r[2], r[1]])},
+      ...["C", "B", "A"].map(g => ({mark: armMark[g], pts: runs.filter(r => r[0][0] === g).map(r => [r[2], r[1]])}))],
+    tip: {x: all.map(r => r[1]), y: i => all[i][2], y2: true, text: i => `${all[i][0]}: ${all[i][1]} steps, val_bpb ${all[i][2].toFixed(4)}`}
+  });
+}
+
+/* ---------- Fig 9 table ---------- */
+{
+  const R = D.rules, names = {greedy: "Greedy, one run", rigor: "rigor.py", welch: "Welch t, 5%"};
+  document.getElementById("t9").innerHTML = Object.keys(names).map(k => { const r = R[k];
+    return `<tr><td>${names[k]}</td><td data-l="Runs per edit">${r.runs.toFixed(2)}</td><td class="hl" data-l="Kept in one comparison">${(100 * r.one).toFixed(1)}%</td><td data-l="Kept per 100">${r.keeps.toFixed(2)}</td><td data-l="Loops with a keep">${Math.round(100 * r.any)}%</td><td data-l="Logged gain">${Math.round(r.gain * D.sd)}</td></tr>`; }).join("");
+}
+
+/* ---------- Fig 10 power ---------- */
+{
+  const P = D.power, xs = P.d.map(d => d * D.sd);
+  document.getElementById("lg10").innerHTML = legendItem("line", "Greedy, one run") + legendItem("line-mid", "rigor.py") + legendItem("line-dash", "Welch t test");
+  chart(document.getElementById("c10"), {
+    aria: "Probability of keeping an edit against its true gain", x: [0, 4 * D.sd], y: [0, 1], yt: [0, 0.25, 0.5, 0.75, 1], yf: v => Math.round(v * 100) + "%",
+    xt: [0, 50, 100, 150, 200], xf: v => v + (v === 200 ? " mbpb" : ""),
+    series: [
+      {line: true, color: "var(--g6)", dash: "4 3", pts: xs.map((x, i) => [x, P.welch[i]])},
+      {line: true, color: "var(--g4)", pts: xs.map((x, i) => [x, P.rigor[i]])},
+      {line: true, color: "var(--g6)", pts: xs.map((x, i) => [x, P.greedy[i]])},
+      {mark: "dot", pts: xs.map((x, i) => [x, P.greedy[i]])}],
+    tip: {x: xs, y: i => P.greedy[i], text: i => `gain ${Math.round(xs[i])} mbpb: greedy ${Math.round(100 * P.greedy[i])}%, rigor ${Math.round(100 * P.rigor[i])}%, Welch ${Math.round(100 * P.welch[i])}%`}
+  });
+}
+}
+</script>
+</body>
+</html>

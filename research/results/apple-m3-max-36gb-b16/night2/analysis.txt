@@ -1,0 +1,31 @@
+1. Clock arms (wall clock, this night)
+   A: n=12 mean=1.8691 SD=   49.5 mbpb (90% 37-77)  steps 211-253 (mean 241.6)  step-corrected SD=   36.0
+   B: n=12 mean=1.8375 SD=   45.9 mbpb (90% 34-71)  steps 210-251 (mean 239.8)  step-corrected SD=   25.6
+   p(A more spread than B) = 0.273;  slope -2.73 mbpb/step;  mean A-B = 31.6 mbpb
+
+2. Nested seeds, 306 fixed steps
+   seed  42: n=6 mean=1.7375 SD=   25.2
+   seed  51: n=6 mean=1.7171 SD=   15.7
+   seed  52: n=6 mean=1.7465 SD=   34.8
+   seed  53: n=6 mean=1.7562 SD=   16.8
+   seed  54: n=6 mean=1.7802 SD=   24.7
+   seed  55: n=6 mean=1.7303 SD=   18.4
+   seed 42 SD 25.2 vs pooled within-seed SD of the others 23.2; p(seed 42 more spread) = 0.373
+   within-seed SD 23.5, between-seed SD 19.8, between share 41%; F=5.25, permutation p(seed effect)=0.001
+   E0 arm C (seed 42, 306 steps, last night): n=30 mean=1.7351 SD=33.3
+
+3. Edits vs B (B mean 1.8375, 240 steps; negative = better)
+   silu        n=8 diff= -113.8 (90% -142.3 to  -85.3)  z=-6.93  paired= -115.2  SD=   27.5  steps=240  P(1 run beats 1 baseline)=1.00  p=1.8e-06 *
+   mlr002      n=8 diff= -112.7 (90% -146.0 to  -79.4)  z=-5.89  paired= -114.1  SD=   39.1  steps=240  P(1 run beats 1 baseline)=0.98  p=1.9e-05 *
+   nocap       n=8 diff=  -82.2 (90% -116.0 to  -48.3)  z=-4.23  paired=  -83.6  SD=   40.2  steps=279  P(1 run beats 1 baseline)=0.90  p=0.0006 *
+   mlp3x       n=8 diff=  -20.5 (90%  -65.0 to   24.0)  z=-0.82  paired=  -21.9  SD=   60.0  steps=251  P(1 run beats 1 baseline)=0.60  p=0.43
+   warmdown07  n=8 diff=   27.4 (90%   -6.3 to   61.1)  z= 1.41  paired=   25.9  SD=   39.9  steps=243  P(1 run beats 1 baseline)=0.30  p=0.18
+   wd01        n=8 diff=   40.5 (90%   -0.6 to   81.6)  z= 1.74  paired=   39.1  SD=   54.0  steps=240  P(1 run beats 1 baseline)=0.28  p=0.1
+   batch2e17   n=8 diff=  265.1 (90%  216.0 to  314.2)  z= 9.68  paired=  263.7  SD=   67.8  steps=123  P(1 run beats 1 baseline)=0.00  p=8.4e-07 *
+
+   * established: two-sided Welch p < 0.05/7
+
+4. Night 1's steps fit (A+B) applied to night 2's step counts:
+   A: predicted 1.8687, observed 1.8691
+   B: predicted 1.8726, observed 1.8375
+   within-seed SD 90% interval (df 30): 19.5-30.0

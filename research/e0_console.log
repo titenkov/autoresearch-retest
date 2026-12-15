@@ -1,0 +1,105 @@
+machine: {'chip': 'Apple M3 Max', 'ram_gb': 36, 'macos': '27.2.1', 'mlx': '0.32.5', 'upstream': '766a25ff22afa799efd8d0aa450a4348e4749df2', 'device_batch': 16}
+results: ./results/apple-m3-max-36gb-b16
+
+A1    seed=42  steps=326.0 val_bpb=1.749581 train_s=300.7 peak_mb=7576.5 rc=0
+A2    seed=42  steps=247.0 val_bpb=1.882372 train_s=300.1 peak_mb=7512.5 rc=0
+A3    seed=42  steps=306.0 val_bpb=1.740607 train_s=300.1 peak_mb=7576.5 rc=0
+C arm fixed step count: 306
+B1    seed=1   steps=293.0 val_bpb=1.795996 train_s=300.8 peak_mb=7512.5 rc=0
+C1    seed=42  steps=306.0 val_bpb=1.756283 train_s=296.1 peak_mb=7512.5 rc=0
+B2    seed=2   steps=290.0 val_bpb=1.752307 train_s=300.4 peak_mb=7576.5 rc=0
+C2    seed=42  steps=306.0 val_bpb=1.745894 train_s=303.5 peak_mb=7512.5 rc=0
+B3    seed=3   steps=296.0 val_bpb=1.74322 train_s=300.0 peak_mb=7576.5 rc=0
+C3    seed=42  steps=306.0 val_bpb=1.706364 train_s=307.7 peak_mb=7512.5 rc=0
+A4    seed=42  steps=298.0 val_bpb=1.732794 train_s=300.8 peak_mb=7554.5 rc=0
+B4    seed=4   steps=298.0 val_bpb=1.789588 train_s=300.4 peak_mb=7576.5 rc=0
+C4    seed=42  steps=306.0 val_bpb=1.762862 train_s=310.6 peak_mb=7512.5 rc=0
+A5    seed=42  steps=295.0 val_bpb=1.782492 train_s=300.3 peak_mb=7554.5 rc=0
+B5    seed=5   steps=298.0 val_bpb=1.719497 train_s=300.4 peak_mb=7576.5 rc=0
+C5    seed=42  steps=306.0 val_bpb=1.717986 train_s=311.1 peak_mb=7554.5 rc=0
+A6    seed=42  steps=296.0 val_bpb=1.766533 train_s=300.2 peak_mb=7576.5 rc=0
+B6    seed=6   steps=291.0 val_bpb=1.715426 train_s=300.4 peak_mb=7512.5 rc=0
+C6    seed=42  steps=306.0 val_bpb=1.745429 train_s=313.1 peak_mb=7576.5 rc=0
+A7    seed=42  steps=297.0 val_bpb=1.726893 train_s=300.9 peak_mb=7512.5 rc=0
+B7    seed=7   steps=297.0 val_bpb=1.737222 train_s=300.1 peak_mb=7512.5 rc=0
+C7    seed=42  steps=306.0 val_bpb=1.681935 train_s=308.7 peak_mb=7512.5 rc=0
+A8    seed=42  steps=298.0 val_bpb=1.731088 train_s=300.6 peak_mb=7576.5 rc=0
+B8    seed=8   steps=294.0 val_bpb=1.724427 train_s=300.9 peak_mb=7512.5 rc=0
+C8    seed=42  steps=306.0 val_bpb=1.731277 train_s=305.6 peak_mb=7576.5 rc=0
+A9    seed=42  steps=294.0 val_bpb=1.805371 train_s=300.3 peak_mb=7512.5 rc=0
+B9    seed=9   steps=300.0 val_bpb=1.740238 train_s=300.9 peak_mb=7512.5 rc=0
+C9    seed=42  steps=306.0 val_bpb=1.698775 train_s=308.6 peak_mb=7576.5 rc=0
+A10   seed=42  steps=297.0 val_bpb=1.8103 train_s=300.8 peak_mb=7512.5 rc=0
+B10   seed=10  steps=297.0 val_bpb=1.699684 train_s=300.2 peak_mb=7512.5 rc=0
+C10   seed=42  steps=306.0 val_bpb=1.739815 train_s=311.1 peak_mb=7512.5 rc=0
+A11   seed=42  steps=298.0 val_bpb=1.81151 train_s=300.8 peak_mb=7512.5 rc=0
+B11   seed=11  steps=300.0 val_bpb=1.716418 train_s=300.5 peak_mb=7512.5 rc=0
+C11   seed=42  steps=306.0 val_bpb=1.708318 train_s=308.9 peak_mb=7576.5 rc=0
+A12   seed=42  steps=298.0 val_bpb=1.72885 train_s=300.0 peak_mb=7512.5 rc=0
+B12   seed=12  steps=298.0 val_bpb=1.735396 train_s=300.1 peak_mb=7512.5 rc=0
+C12   seed=42  steps=306.0 val_bpb=1.747101 train_s=306.8 peak_mb=7512.5 rc=0
+A13   seed=42  steps=298.0 val_bpb=1.712856 train_s=300.7 peak_mb=7512.5 rc=0
+B13   seed=13  steps=297.0 val_bpb=1.689791 train_s=300.2 peak_mb=7512.5 rc=0
+C13   seed=42  steps=306.0 val_bpb=1.738585 train_s=307.2 peak_mb=7512.5 rc=0
+A14   seed=42  steps=299.0 val_bpb=1.759165 train_s=300.1 peak_mb=7554.5 rc=0
+B14   seed=14  steps=298.0 val_bpb=1.725089 train_s=301.0 peak_mb=7512.5 rc=0
+C14   seed=42  steps=306.0 val_bpb=1.752246 train_s=308.0 peak_mb=7512.5 rc=0
+A15   seed=42  steps=298.0 val_bpb=1.730921 train_s=300.6 peak_mb=7512.5 rc=0
+B15   seed=15  steps=297.0 val_bpb=1.747632 train_s=300.1 peak_mb=7512.5 rc=0
+C15   seed=42  steps=306.0 val_bpb=1.711374 train_s=307.8 peak_mb=7512.5 rc=0
+A16   seed=42  steps=299.0 val_bpb=1.749695 train_s=300.9 peak_mb=7512.5 rc=0
+B16   seed=16  steps=297.0 val_bpb=1.756379 train_s=300.6 peak_mb=7512.5 rc=0
+C16   seed=42  steps=306.0 val_bpb=1.69917 train_s=307.6 peak_mb=7554.5 rc=0
+A17   seed=42  steps=300.0 val_bpb=1.77653 train_s=300.5 peak_mb=7512.5 rc=0
+B17   seed=17  steps=298.0 val_bpb=1.704871 train_s=300.8 peak_mb=7512.5 rc=0
+C17   seed=42  steps=306.0 val_bpb=1.753479 train_s=306.7 peak_mb=7512.5 rc=0
+A18   seed=42  steps=299.0 val_bpb=1.716265 train_s=300.3 peak_mb=7512.5 rc=0
+B18   seed=18  steps=299.0 val_bpb=1.74823 train_s=300.4 peak_mb=7512.5 rc=0
+C18   seed=42  steps=306.0 val_bpb=1.738498 train_s=307.6 peak_mb=7512.5 rc=0
+A19   seed=42  steps=296.0 val_bpb=1.857994 train_s=300.4 peak_mb=7554.5 rc=0
+B19   seed=19  steps=296.0 val_bpb=1.774664 train_s=300.1 peak_mb=7512.5 rc=0
+C19   seed=42  steps=306.0 val_bpb=1.743058 train_s=308.8 peak_mb=7576.5 rc=0
+A20   seed=42  steps=298.0 val_bpb=1.754386 train_s=300.3 peak_mb=7576.5 rc=0
+B20   seed=20  steps=297.0 val_bpb=1.745829 train_s=300.3 peak_mb=7512.5 rc=0
+C20   seed=42  steps=306.0 val_bpb=1.756683 train_s=307.3 peak_mb=7576.5 rc=0
+A: n=20 mean=1.7663 sd=46.5 mbpb steps 247-326
+B: n=20 mean=1.7381 sd=27.9 mbpb steps 290-300
+C: n=20 mean=1.7318 sd=23.4 mbpb steps 306-306
+--- extending to --n 30
+machine: {'chip': 'Apple M3 Max', 'ram_gb': 36, 'macos': '27.2.1', 'mlx': '0.32.5', 'upstream': '766a25ff22afa799efd8d0aa450a4348e4749df2', 'device_batch': 16}
+results: ./results/apple-m3-max-36gb-b16
+
+C arm fixed step count: 306
+A21   seed=42  steps=319.0 val_bpb=1.666125 train_s=300.0 peak_mb=7576.5 rc=0
+B21   seed=21  steps=282.0 val_bpb=1.761389 train_s=300.7 peak_mb=7512.5 rc=0
+C21   seed=42  steps=306.0 val_bpb=1.768571 train_s=297.3 peak_mb=7512.5 rc=0
+A22   seed=42  steps=292.0 val_bpb=1.707514 train_s=300.8 peak_mb=7512.5 rc=0
+B22   seed=22  steps=301.0 val_bpb=1.716779 train_s=300.4 peak_mb=7512.5 rc=0
+C22   seed=42  steps=306.0 val_bpb=1.752442 train_s=312.9 peak_mb=7512.5 rc=0
+A23   seed=42  steps=298.0 val_bpb=1.879956 train_s=300.5 peak_mb=7512.5 rc=0
+B23   seed=23  steps=299.0 val_bpb=1.751857 train_s=301.0 peak_mb=7512.5 rc=0
+C23   seed=42  steps=306.0 val_bpb=1.699866 train_s=308.1 peak_mb=7512.5 rc=0
+A24   seed=42  steps=300.0 val_bpb=1.702976 train_s=300.0 peak_mb=7512.5 rc=0
+B24   seed=24  steps=300.0 val_bpb=1.739541 train_s=300.6 peak_mb=7576.5 rc=0
+C24   seed=42  steps=306.0 val_bpb=1.745544 train_s=307.2 peak_mb=7576.5 rc=0
+A25   seed=42  steps=299.0 val_bpb=1.718801 train_s=300.5 peak_mb=7576.5 rc=0
+B25   seed=25  steps=301.0 val_bpb=1.737401 train_s=300.6 peak_mb=7554.5 rc=0
+C25   seed=42  steps=306.0 val_bpb=1.688929 train_s=310.2 peak_mb=7512.5 rc=0
+A26   seed=42  steps=300.0 val_bpb=1.711002 train_s=300.3 peak_mb=7512.5 rc=0
+B26   seed=26  steps=299.0 val_bpb=1.724281 train_s=300.8 peak_mb=7512.5 rc=0
+C26   seed=42  steps=306.0 val_bpb=1.684333 train_s=306.2 peak_mb=7512.5 rc=0
+A27   seed=42  steps=296.0 val_bpb=1.785011 train_s=300.1 peak_mb=7512.5 rc=0
+B27   seed=27  steps=301.0 val_bpb=1.741807 train_s=300.8 peak_mb=7512.5 rc=0
+C27   seed=42  steps=306.0 val_bpb=1.759476 train_s=308.0 peak_mb=7554.5 rc=0
+A28   seed=42  steps=298.0 val_bpb=1.706055 train_s=300.3 peak_mb=7512.5 rc=0
+B28   seed=28  steps=294.0 val_bpb=1.733449 train_s=300.9 peak_mb=7512.5 rc=0
+C28   seed=42  steps=306.0 val_bpb=1.851173 train_s=307.0 peak_mb=7512.5 rc=0
+A29   seed=42  steps=298.0 val_bpb=1.792526 train_s=300.8 peak_mb=7512.5 rc=0
+B29   seed=29  steps=300.0 val_bpb=1.699578 train_s=300.6 peak_mb=7512.5 rc=0
+C29   seed=42  steps=306.0 val_bpb=1.731092 train_s=307.5 peak_mb=7512.5 rc=0
+A30   seed=42  steps=300.0 val_bpb=1.719435 train_s=300.5 peak_mb=7576.5 rc=0
+B30   seed=30  steps=299.0 val_bpb=1.75591 train_s=300.3 peak_mb=7512.5 rc=0
+C30   seed=42  steps=306.0 val_bpb=1.736183 train_s=307.9 peak_mb=7512.5 rc=0
+A: n=30 mean=1.7572 sd=52.9 mbpb steps 247-326
+B: n=30 mean=1.7375 sd=24.9 mbpb steps 282-301
+C: n=30 mean=1.7351 sd=33.3 mbpb steps 306-306

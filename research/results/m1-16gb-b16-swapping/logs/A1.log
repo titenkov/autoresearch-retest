@@ -1,0 +1,26 @@
+Data/tokenizer loaded in 0.2s
+Time budget: 300s
+Gradient accumulation steps: 2
+Model compiled in 16.9s
+
+step 00000 (0.0%) | loss: 9.011286 | lrm: 1.00 | dt: 43332ms | tok/sec: 1,512 | epoch: 1 | remaining: 300s    
+step 00001 (0.0%) | loss: 9.019855 | lrm: 1.00 | dt: 59840ms | tok/sec: 1,095 | epoch: 1 | remaining: 240s    
+step 00002 (19.9%) | loss: 8.699423 | lrm: 1.00 | dt: 64257ms | tok/sec: 1,019 | epoch: 1 | remaining: 176s    
+step 00003 (41.4%) | loss: 8.424139 | lrm: 1.00 | dt: 53508ms | tok/sec: 1,224 | epoch: 1 | remaining: 122s    
+step 00004 (59.2%) | loss: 8.219020 | lrm: 0.82 | dt: 68275ms | tok/sec: 959 | epoch: 1 | remaining: 54s    
+step 00005 (82.0%) | loss: 8.064554 | lrm: 0.36 | dt: 51214ms | tok/sec: 1,279 | epoch: 1 | remaining: 3s    
+step 00006 (99.0%) | loss: 7.951986 | lrm: 0.02 | dt: 50197ms | tok/sec: 1,305 | epoch: 1 | remaining: 0s    
+Training completed in 374.3s
+Starting final eval...
+Final eval batch size: 256
+Final eval completed in 42.7s
+---
+val_bpb:          2.653806
+training_seconds: 347.3
+total_seconds:    434.1
+peak_vram_mb:     7512.5
+mfu_percent:      0.00
+total_tokens_M:   0.5
+num_steps:        7
+num_params_M:     11.5
+depth:            4

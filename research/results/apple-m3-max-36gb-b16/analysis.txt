@@ -1,0 +1,35 @@
+./upstream-mlx/.venv/lib/python3.11/site-packages/numpy/lib/_function_base_impl.py:3023: RuntimeWarning: invalid value encountered in divide
+  c /= stddev[:, None]
+./upstream-mlx/.venv/lib/python3.11/site-packages/numpy/lib/_function_base_impl.py:3024: RuntimeWarning: invalid value encountered in divide
+  c /= stddev[None, :]
+90 runs on Apple M3 Max 36 GB, batch 16
+   robust sd 47.2 mbpb, bootstrap 90% 38.7-63.0, skew 0.88
+A: n=30 mean=1.7572 sd=52.91 mbpb (90% 43.68-67.72) range=216.2 steps 247-326
+   robust sd 20.9 mbpb, bootstrap 90% 18.8-29.6, skew 0.31
+B: n=30 mean=1.7375 sd=24.89 mbpb (90% 20.55-31.86) range=106.2 steps 282-301
+   robust sd 25.6 mbpb, bootstrap 90% 22.3-43.5, skew 1.04
+C: n=30 mean=1.7351 sd=33.33 mbpb (90% 27.51-42.65) range=169.2 steps 306-306
+A without A2: sd 48.2 mbpb, mean 1.7529
+loss at step   5: sd 0.0073, corr with val_bpb 0.07
+loss at step  10: sd 0.0066, corr with val_bpb 0.12
+loss at step  25: sd 0.0356, corr with val_bpb 0.29
+loss at step  50: sd 0.0990, corr with val_bpb 0.60
+loss at step 100: sd 0.1154, corr with val_bpb 0.83
+loss at step 200: sd 0.1160, corr with val_bpb 0.89
+A+B val_bpb ~ steps: slope -2.17 ± 0.57 mbpb/step, r2 0.20
+drift A: -0.438 ± 0.365 mbpb per run
+drift B: -0.129 ± 0.178 mbpb per run
+drift C: 0.213 ± 0.237 mbpb per run
+reorder A as a null loop (T=29): keeps 3.00 (theory 2.99), logged gain 1.73 SD (theory 2.04)
+[empirical] one null candidate vs fresh incumbent: rigor keeps 0.129, welch 0.033
+[empirical] greedy: 2.93 keeps / 100 null proposals, 96% of loops keep >=1, logged gain 1.68 SD, 1.01 runs/proposal
+[empirical] rigor : 1.13 keeps / 100 null proposals, 82% of loops keep >=1, logged gain 0.90 SD, 1.49 runs/proposal
+[empirical] welch : 0.32 keeps / 100 null proposals, 29% of loops keep >=1, logged gain 0.36 SD, 1.92 runs/proposal
+[normal] one null candidate vs fresh incumbent: rigor keeps 0.122, welch 0.040
+[normal] greedy: 4.20 keeps / 100 null proposals, 99% of loops keep >=1, logged gain 2.51 SD, 1.01 runs/proposal
+[normal] rigor : 1.05 keeps / 100 null proposals, 78% of loops keep >=1, logged gain 1.10 SD, 1.46 runs/proposal
+[normal] welch : 0.53 keeps / 100 null proposals, 46% of loops keep >=1, logged gain 0.71 SD, 1.69 runs/proposal
+power greedy: 0.25σ:0.56  0.5σ:0.63  1σ:0.76  1.5σ:0.85  2σ:0.92  3σ:0.98  4σ:1.00
+power rigor : 0.25σ:0.19  0.5σ:0.27  1σ:0.48  1.5σ:0.69  2σ:0.85  3σ:0.98  4σ:1.00
+power welch : 0.25σ:0.07  0.5σ:0.11  1σ:0.22  1.5σ:0.39  2σ:0.57  3σ:0.86  4σ:0.98
+wrote results/apple-m3-max-36gb-b16/analysis.json
