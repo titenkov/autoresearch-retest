@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use retest.py or these data, please cite them as below."
+title: "autoresearch-retest: re-run what your autoresearch loop kept"
+type: software
+authors:
+  - family-names: Titenkov
+    given-names: Pavel
+    affiliation: Eirnor
+license: MIT
+repository-code: "https://github.com/titenkov/autoresearch-retest"
+url: "https://eirnor.com/research/run-it-again"
+keywords:
+  - autoresearch
+  - autonomous research agents
+  - reproducibility
+  - run-to-run variance
+  - machine learning
+date-released: "2026-12-16"
+version: "1.0.0"
