@@ -18,6 +18,40 @@ Follow-ups after reviewing the E0 draft: the headline σ_A depends on the distur
 - Caveat: these wins were found on other Macs from other starting points, so a failure to replicate can mean non-transfer as well as noise. The port's README already notes that some Mac Mini wins did not transfer.
 - Result (13 December): see README. Seed 42 is ordinary; seeds carry 41% of fixed-step variance. 3 of 7 claims hold clearly (batch halving, SiLU, no logit cap), the published LR keep reverses (−113 mbpb for going back to 0.02), and 3x MLP, warmdown 0.7 and weight decay 0.1 are indistinguishable from zero at 8 runs. The night ran at about 240 steps per clock run (machine about 25% slower than night 1); regime dependence of these effects is untested.
 
+## Night 3, 16–17 December 2026 (`night3.py`): pre-registered
+
+Written and committed before the first run, for Paper 1 (see `../learning-to-doubt/PUBLISHING.md`). It tests two explanations that Note 02 offers but does not test, and adds runs for the three unclear edits. All runs use fixed steps, so the clock plays no part.
+
+**Design.**
+- Depth 4, 306 fixed steps (E0's arm C): base (matrix LR 0.04), mlr002, nocap, mlp3x, warmdown07, wd01. The edits are night 2's.
+- Depth 8, which is `train.py` as it was when the port kept LR 0.04 (commit 4161af3; only DEPTH changed after it): d8 (LR 0.04) and d8mlr002 (LR 0.02). The step budget is the step count of a depth-8 warm-up run under the 300 s clock tonight, so it is the budget the loop would have had at that point on this machine.
+- 10 rounds. Each round runs all 8 conditions once with the same seed (101 to 110), in shuffled order, so the data stay balanced and paired if the night is cut short. Two warm-ups are excluded: W0 at depth 4, and W1 at depth 8, which sets the depth-8 budget.
+- 80 runs at about 5.5–6.5 minutes each, so about 8 to 9 hours. If the night ends early, analyse all complete rounds and drop the partial one.
+
+**Contrasts.** These are differences of means in mbpb, negative = the first condition is better. For each: the Welch 90% interval and a two-sided p. A contrast is established at p < 0.05/7. As a sensitivity check, the paired-by-seed difference.
+1. nocap − base
+2. mlp3x − base
+3. warmdown07 − base
+4. wd01 − base
+5. base − mlr002: LR 0.04 against 0.02 at depth 4
+6. d8 − d8mlr002: LR 0.04 against 0.02 at depth 8
+7. Interaction, (6) − (5), with a Welch–Satterthwaite interval
+
+**Hypotheses and what would change the paper.**
+- **H1, speed:** on night 2 under the clock, nocap was −82 mbpb with 39 more steps, and 39 steps × 2.7 mbpb a step is about −105. If the gain is only speed, contrast 1 is near 0. If it is quality, contrast 1 is near −82. Report which value the interval includes. Expected: near 0. mlp3x (−20 with 11 more steps under the clock) is expected near 0 or slightly harmful.
+- **H2, path dependence:** the port kept LR 0.04 at depth 8 from one run (−55). If that keep was real, contrast 6 < 0 while contrast 5 > 0 (night 2: +113 under the clock), and contrast 7 is clearly negative. If contrast 6 is near 0 or positive, the original keep was more likely noise than a change that was later overtaken. Either result goes in the paper.
+- **H3, unclear edits:** warmdown07 and wd01 both leaned harmful on night 2 (+27, +41). Expected: harmful, contrasts 3 and 4 > 0.
+- **Check:** base at 306 steps against night 1's arm C (1.7351) and night 2's seed means. This is a third night for the claim that fixed-step means reproduce across nights.
+
+**Result (17 December, `analyze_night3.py`, `results/.../night3/analysis.txt`).** All 80 runs completed; analysed as registered.
+- Check: base 1.7343 at 306 steps, against 1.7351 (night 1, arm C) and 1.7375 (night 2, seed 42).
+- H1: nocap − base = +4.3 [−30.8, +39.5], p = 0.83. The interval excludes −82 and −105: the gain was speed. Without the cap, 306 steps took 288 s against 330 s. mlp3x − base = −7.6 [−43, +28].
+- H2: contrast 5 = +86.9 [57.5, 116.3], p = 1e−4 (established). Contrast 6 = +21.0 [−11.3, +53.4], p = 0.27, so by the registered criterion the original keep was more likely noise. Interaction −65.9 [−108, −24], p = 0.013, not established at 0.0071.
+- H3: warmdown07 +76.5, p = 0.004 (established harmful); wd01 +59.0, p = 0.0073 (misses 0.0071; the interval excludes 0).
+- Sensitivity, paired by seed: no verdict changes (paired p: 0.65, 0.41, 0.009, 0.018, 5e−5, 0.30).
+- Not registered, reported as exploratory: across the six depth-4 versions the seed SD is 22 mbpb (two-way, permutation p = 0.006); same-seed runs correlate 0.79 (nocap) and 0.82 (mlp3x) with base, near 0 for warmdown07 and wd01.
+- Caveat: W1, which set the depth-8 budget, was slow in its first steps (31 s, 48 s, 15 s); warm depth-8 runs take about 4.1 s a step, so a warm machine fits about 70 steps in 300 s. 45 steps matches the port's logged 46.
+
 ## Setup
 
 - Upstream loop: karpathy/autoresearch. The agent edits `train.py`, trains for a fixed 5 minutes, and keeps the change if `val_bpb` beats the best so far; otherwise it reverts.

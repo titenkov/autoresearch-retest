@@ -1,0 +1,23 @@
+80 runs, 10 complete rounds (seeds 101-110)
+
+Arms (complete rounds only):
+  base        n=10 mean=1.7343 SD=  46.2 mbpb  steps 306.0-306.0
+  d8          n=10 mean=2.4827 SD=  41.8 mbpb  steps 45.0-45.0
+  d8mlr002    n=10 mean=2.4617 SD=  41.6 mbpb  steps 45.0-45.0
+  mlp3x       n=10 mean=1.7266 SD=  45.5 mbpb  steps 306.0-306.0
+  mlr002      n=10 mean=1.6474 SD=  25.4 mbpb  steps 306.0-306.0
+  nocap       n=10 mean=1.7386 SD=  44.3 mbpb  steps 306.0-306.0
+  warmdown07  n=10 mean=1.8108 SD=  56.2 mbpb  steps 306.0-306.0
+  wd01        n=10 mean=1.7933 SD=  40.7 mbpb  steps 306.0-306.0
+
+Contrasts (mbpb, negative = first is better; * established at p < 0.0071):
+  nocap - base                 +4.3  90% [  -30.8,   +39.5]  paired    +4.3  p=0.83   H1: is the logit-cap gain only speed?
+  mlp3x - base                 -7.6  90% [  -43.2,   +27.9]  paired    -7.6  p=0.71   H1: the 3x MLP at equal steps
+  warmdown07 - base           +76.5  90% [  +36.5,  +116.5]  paired   +76.5  p=0.0039 *   H3: longer LR decay
+  wd01 - base                 +59.0  90% [  +25.2,   +92.8]  paired   +59.0  p=0.0073   H3: weight decay 0.1
+  LR 0.04 - 0.02, depth 4     +86.9  90% [  +57.5,  +116.3]  paired   +86.9  p=0.00013 *   H2: the LR keep in today's script
+  LR 0.04 - 0.02, depth 8     +21.0  90% [  -11.3,   +53.4]  paired   +21.0  p=0.27   H2: the LR keep where the port made it
+  interaction (d8 - d4)       -65.9  90% [ -108.2,   -23.5]  paired   -65.9  p=0.013   H2: does the LR effect flip with depth?
+
+Check: base at 306 steps 1.7343 (SD 46.2) vs night 1 arm C 1.7351 (SD 33.3), night 2 seed means 1.717-1.780
+wrote results/apple-m3-max-36gb-b16/night3/analysis.json

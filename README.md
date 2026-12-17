@@ -16,7 +16,7 @@ We re-ran seven improvements that the MLX port reports: two keeps from its publi
 |---|---|---:|---|---:|---|
 | Halve the batch | log, −78 | −265 | −314 to −216 | 100% | holds |
 | SiLU activation | README | −114 | −142 to −85 | 100% | holds |
-| No logit cap | README | −82 | −116 to −48 | 90% | holds, possibly through speed alone |
+| No logit cap | README | −82 | −116 to −48 | 90% | holds, but through speed alone (night 3) |
 | 3× MLP | README | −21 | −65 to +24 | 60% | unclear |
 | Longer LR decay | README | +27 | −6 to +61 | 30% | unclear |
 | Weight decay 0.1 | README | +41 | −1 to +82 | 28% | unclear |
@@ -24,10 +24,17 @@ We re-ran seven improvements that the MLX port reports: two keeps from its publi
 
 Negative is better. "One run wins" is how often a single run with the change beats a single run without it, which is the comparison autoresearch makes. The learning-rate change was kept when the model was twice as deep. In the current script it hurts. The loop never re-tests old keeps, so its log still shows the old gain.
 
+A third night (80 runs, all at a fixed step count so that speed cannot enter the score, pre-registered in `research/PLAN.md`) settled most of the open questions:
+
+- **No logit cap:** +4 mbpb at equal steps (−31 to +40). Its whole gain under the clock was speed: without the cap, the same number of steps takes 13% less time on this machine.
+- **Longer LR decay and weight decay 0.1:** harmful, +77 and +59 mbpb.
+- **3× MLP:** no measurable effect.
+- **Matrix LR 0.04:** at depth 8, where the port kept it, it is no better than 0.02 (+21, −11 to +53), which rules out the 55 mbpb gain the port logged. The keep was most likely a lucky run, and the later switch to depth 4 made it costly (+87).
+
 Where the noise comes from, from 206 runs over two nights:
 
 - **Rounding in GPU arithmetic:** about 23 mbpb (SD). Runs with the same seed start identical and come apart within 50 steps.
-- **The seed:** about 20 mbpb more. A fixed seed does not make runs repeatable. It only ties every comparison to one draw of the initial weights.
+- **The seed:** about 20 to 22 mbpb more. A fixed seed does not make runs repeatable. It only ties every comparison to one draw of the initial weights.
 - **The 5-minute clock:** from almost nothing to 38 mbpb, depending on the machine's state that night. Each optimiser step was worth 2 to 3 mbpb, and a slow, hot night varied the step count three times as much as a calm one. At a fixed step count, the same code gave the same average on both nights although the machine ran a quarter slower on the second.
 
 ## Use it
@@ -88,6 +95,7 @@ Never use fewer than 2 runs a side. At 5 to 6 minutes a run, 8 runs of 8 version
 
 - `runs_night1.csv`: 90 runs of the unchanged script on 10–11 December 2026. A: seed 42 under the clock. B: seeds 1–30. C: seed 42 at 306 fixed steps.
 - `runs_night2.csv`: 116 runs plus warm-ups on 12–13 December. Clean reruns of A and B, six seeds × six repeats at 306 steps, and the re-test. The machine ran about a quarter slower than on night 1.
+- `runs_night3.csv`: 80 runs plus 2 warm-ups on 16–17 December. Eight versions × ten seeds (101–110) at fixed steps: 306 at depth 4, 45 at depth 8.
 - `note02-retest/`: the re-test in this tool's format. `python retest.py report data/note02-retest` reproduces the table above. The versions are described in its `meta.json`; two are kept changes undone, so their sign is flipped relative to the table above.
 
 ## The research behind it
@@ -99,8 +107,8 @@ Everything behind the note is in this repository, so the findings can be checked
 - **`research/README.md`:** where the experiment stands, and how to run each night and rebuild the analysis.
 - **`research/PLAN.md`:** the full design (experiments E0–E4), the reasoning behind it, prior work and open decisions.
 - **Code:**
-  - `research/e0_noise.py` (night 1) and `research/night2.py` (night 2) are the overnight runners.
-  - `analyze_e0.py` and `analyze_night2.py` hold the statistics.
+  - `research/e0_noise.py` (night 1), `research/night2.py` (night 2) and `research/night3.py` (night 3) are the overnight runners.
+  - `analyze_e0.py`, `analyze_night2.py` and `analyze_night3.py` hold the statistics.
   - `note/` holds the note's source and build script. `art_note02.py` draws the plates.
 - **`research/results/`:**
   - every run as JSON lines, with machine details, plus one training log per run;

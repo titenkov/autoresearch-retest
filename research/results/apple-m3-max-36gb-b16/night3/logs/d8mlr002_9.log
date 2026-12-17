@@ -1,0 +1,64 @@
+Data/tokenizer loaded in 0.1s
+Time budget: 300s
+Gradient accumulation steps: 2
+Model compiled in 2.3s
+
+step 00000 (0.0%) | loss: 9.011094 | lrm: 1.00 | dt: 4425ms | tok/sec: 14,810 | epoch: 1 | remaining: 300s    
+step 00001 (2.2%) | loss: 9.023799 | lrm: 1.00 | dt: 3943ms | tok/sec: 16,620 | epoch: 1 | remaining: 296s    
+step 00002 (4.4%) | loss: 8.707029 | lrm: 1.00 | dt: 4596ms | tok/sec: 14,258 | epoch: 1 | remaining: 291s    
+step 00003 (6.7%) | loss: 8.450854 | lrm: 1.00 | dt: 4269ms | tok/sec: 15,353 | epoch: 1 | remaining: 287s    
+step 00004 (8.9%) | loss: 8.255109 | lrm: 1.00 | dt: 4097ms | tok/sec: 15,995 | epoch: 1 | remaining: 283s    
+step 00005 (11.1%) | loss: 8.132442 | lrm: 1.00 | dt: 3961ms | tok/sec: 16,543 | epoch: 1 | remaining: 279s    
+step 00006 (13.3%) | loss: 8.044033 | lrm: 1.00 | dt: 4012ms | tok/sec: 16,335 | epoch: 1 | remaining: 275s    
+step 00007 (15.6%) | loss: 7.963197 | lrm: 1.00 | dt: 4030ms | tok/sec: 16,261 | epoch: 1 | remaining: 271s    
+step 00008 (17.8%) | loss: 7.896608 | lrm: 1.00 | dt: 3971ms | tok/sec: 16,504 | epoch: 1 | remaining: 267s    
+step 00009 (20.0%) | loss: 7.839572 | lrm: 1.00 | dt: 3996ms | tok/sec: 16,400 | epoch: 1 | remaining: 263s    
+step 00010 (22.2%) | loss: 7.789779 | lrm: 1.00 | dt: 4049ms | tok/sec: 16,185 | epoch: 1 | remaining: 259s    
+step 00011 (24.4%) | loss: 7.750781 | lrm: 1.00 | dt: 4162ms | tok/sec: 15,744 | epoch: 1 | remaining: 255s    
+step 00012 (26.7%) | loss: 7.719546 | lrm: 1.00 | dt: 4026ms | tok/sec: 16,279 | epoch: 1 | remaining: 251s    
+step 00013 (28.9%) | loss: 7.698481 | lrm: 1.00 | dt: 4029ms | tok/sec: 16,265 | epoch: 1 | remaining: 247s    
+step 00014 (31.1%) | loss: 7.673124 | lrm: 1.00 | dt: 4025ms | tok/sec: 16,282 | epoch: 1 | remaining: 243s    
+step 00015 (33.3%) | loss: 7.647356 | lrm: 1.00 | dt: 4146ms | tok/sec: 15,808 | epoch: 1 | remaining: 239s    
+step 00016 (35.6%) | loss: 7.625082 | lrm: 1.00 | dt: 3961ms | tok/sec: 16,544 | epoch: 1 | remaining: 235s    
+step 00017 (37.8%) | loss: 7.610233 | lrm: 1.00 | dt: 4056ms | tok/sec: 16,158 | epoch: 1 | remaining: 231s    
+step 00018 (40.0%) | loss: 7.593208 | lrm: 1.00 | dt: 4139ms | tok/sec: 15,835 | epoch: 1 | remaining: 227s    
+step 00019 (42.2%) | loss: 7.567660 | lrm: 1.00 | dt: 4071ms | tok/sec: 16,097 | epoch: 1 | remaining: 222s    
+step 00020 (44.4%) | loss: 7.548700 | lrm: 1.00 | dt: 4007ms | tok/sec: 16,355 | epoch: 1 | remaining: 218s    
+step 00021 (46.7%) | loss: 7.526314 | lrm: 1.00 | dt: 4038ms | tok/sec: 16,229 | epoch: 1 | remaining: 214s    
+step 00022 (48.9%) | loss: 7.513099 | lrm: 1.00 | dt: 4444ms | tok/sec: 14,748 | epoch: 1 | remaining: 210s    
+step 00023 (51.1%) | loss: 7.497072 | lrm: 0.98 | dt: 3984ms | tok/sec: 16,449 | epoch: 1 | remaining: 206s    
+step 00024 (53.3%) | loss: 7.479555 | lrm: 0.93 | dt: 4508ms | tok/sec: 14,538 | epoch: 1 | remaining: 201s    
+step 00025 (55.6%) | loss: 7.462027 | lrm: 0.89 | dt: 4166ms | tok/sec: 15,731 | epoch: 1 | remaining: 197s    
+step 00026 (57.8%) | loss: 7.441191 | lrm: 0.84 | dt: 4066ms | tok/sec: 16,119 | epoch: 1 | remaining: 193s    
+step 00027 (60.0%) | loss: 7.417968 | lrm: 0.80 | dt: 4215ms | tok/sec: 15,548 | epoch: 1 | remaining: 189s    
+step 00028 (62.2%) | loss: 7.391983 | lrm: 0.76 | dt: 4121ms | tok/sec: 15,902 | epoch: 1 | remaining: 185s    
+step 00029 (64.4%) | loss: 7.360711 | lrm: 0.71 | dt: 4224ms | tok/sec: 15,513 | epoch: 1 | remaining: 181s    
+step 00030 (66.7%) | loss: 7.340466 | lrm: 0.67 | dt: 4077ms | tok/sec: 16,075 | epoch: 1 | remaining: 177s    
+step 00031 (68.9%) | loss: 7.323344 | lrm: 0.62 | dt: 4195ms | tok/sec: 15,622 | epoch: 1 | remaining: 172s    
+step 00032 (71.1%) | loss: 7.308724 | lrm: 0.58 | dt: 4220ms | tok/sec: 15,529 | epoch: 1 | remaining: 168s    
+step 00033 (73.3%) | loss: 7.288895 | lrm: 0.53 | dt: 4122ms | tok/sec: 15,898 | epoch: 1 | remaining: 164s    
+step 00034 (75.6%) | loss: 7.269815 | lrm: 0.49 | dt: 4064ms | tok/sec: 16,125 | epoch: 1 | remaining: 160s    
+step 00035 (77.8%) | loss: 7.241904 | lrm: 0.44 | dt: 4135ms | tok/sec: 15,850 | epoch: 1 | remaining: 156s    
+step 00036 (80.0%) | loss: 7.220296 | lrm: 0.40 | dt: 4333ms | tok/sec: 15,124 | epoch: 1 | remaining: 152s    
+step 00037 (82.2%) | loss: 7.200649 | lrm: 0.36 | dt: 4083ms | tok/sec: 16,051 | epoch: 1 | remaining: 147s    
+step 00038 (84.4%) | loss: 7.178740 | lrm: 0.31 | dt: 4072ms | tok/sec: 16,096 | epoch: 1 | remaining: 143s    
+step 00039 (86.7%) | loss: 7.152490 | lrm: 0.27 | dt: 4091ms | tok/sec: 16,019 | epoch: 1 | remaining: 139s    
+step 00040 (88.9%) | loss: 7.128300 | lrm: 0.22 | dt: 4405ms | tok/sec: 14,876 | epoch: 1 | remaining: 135s    
+step 00041 (91.1%) | loss: 7.114214 | lrm: 0.18 | dt: 4115ms | tok/sec: 15,926 | epoch: 1 | remaining: 131s    
+step 00042 (93.3%) | loss: 7.094514 | lrm: 0.13 | dt: 4133ms | tok/sec: 15,858 | epoch: 1 | remaining: 127s    
+step 00043 (95.6%) | loss: 7.079041 | lrm: 0.09 | dt: 4108ms | tok/sec: 15,952 | epoch: 1 | remaining: 123s    
+step 00044 (97.8%) | loss: 7.063918 | lrm: 0.04 | dt: 4344ms | tok/sec: 15,084 | epoch: 1 | remaining: 118s    
+Training completed in 184.0s
+Starting final eval...
+Final eval batch size: 256
+Final eval completed in 30.4s
+---
+val_bpb:          2.439620
+training_seconds: 181.8
+total_seconds:    216.7
+peak_vram_mb:     15581.0
+mfu_percent:      0.00
+total_tokens_M:   2.9
+num_steps:        45
+num_params_M:     50.3
+depth:            8

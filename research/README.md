@@ -6,7 +6,7 @@ This is the experiment behind Eirnor's research note 02. Karpathy's [autoresearc
 
 The code, every run and both notes are also published at [github.com/titenkov/autoresearch-retest](https://github.com/titenkov/autoresearch-retest), next to `retest.py`, a one-file tool for re-testing kept changes. Copy changes here to that repository's `research/` folder when this experiment moves on.
 
-## Where it stands (13 December 2026)
+## Where it stands (17 December 2026)
 
 - **E0 is done.** 90 runs (30 per arm) on an Apple M3 Max, 36 GB, batch 16, overnight 10–11 December. Results in `results/apple-m3-max-36gb-b16/` (`e0.jsonl`, logs, `analysis.txt`, `analysis.json`) and `e0_console.log`.
 - **Result:** SD of `val_bpb` for unchanged code is 52.9 mbpb (arm A), 24.9 with different seeds (B) and 33.3 with a fixed step count (C). Identical runs diverge from rounding in the first 50 steps; seeds add nothing beyond that; the clock adds outliers (first run after a pause got 326 and 319 steps). `rigor.py` keeps 12% of null edits in one comparison (nominal 5%).
@@ -16,6 +16,9 @@ The code, every run and both notes are also published at [github.com/titenkov/au
   - Seed 42 is not unusual: its within-seed SD at fixed steps is 25 mbpb against 23 for five other seeds (p = 0.37). Seeds do matter, though: between-seed SD 20 mbpb, 41% of the variance at fixed steps (permutation p = 0.001). This corrects E0's reading that seeds add nothing.
   - Clean A and B: SD 50 and 46 mbpb, no difference (p = 0.27). Steps ranged 210–253 and cost 2.7 mbpb a step; corrected for steps, the SDs are 36 and 26.
   - Edits against B (8 runs each, negative = better): SiLU −114, matrix LR 0.02 −113, no logit cap −82 (partly speed: 279 steps against 240) — all |z| > 4. Undoing "halve the batch" +265 (z 9.7). 3x MLP −20, warmdown 0.7 +27 and weight decay 0.1 +40 cannot be told from zero. So the published LR keep is reversed in the final config, and three of the five README wins do not reproduce as tested here.
+- **Night 3 (16–17 December) is done:** `night3.py`, 80 runs plus 2 warm-ups, 22:41–05:39, all at fixed steps, pre-registered in PLAN.md (with the outcome recorded there). Results in `results/apple-m3-max-36gb-b16/night3/` and `night3_console.log`.
+  - No logit cap at equal steps: +4 mbpb [−31, +40], so its gain was speed. Longer decay +77 (established) and weight decay 0.1 +59 (p = 0.0073) are harmful. LR 0.04 vs 0.02: +87 at depth 4, +21 [−11, +53] at depth 8, so the original keep was most likely noise.
+  - Paper 1 (`paper/`) carries these results as its section 4.
 - E1–E4 have no scripts yet. E0 says single runs on this Mac resolve only large changes (about 13 runs a side for a 1σ gain), which bears on the machine decision at the end of PLAN.md.
 
 ## Run E0 on another Apple Silicon Mac
@@ -48,6 +51,13 @@ Night 2:
 ```bash
 caffeinate -ims upstream-mlx/.venv/bin/python night2.py      # about 10.5 h, resumable
 upstream-mlx/.venv/bin/python analyze_night2.py              # prints and writes night2/analysis.json
+```
+
+Night 3:
+
+```bash
+caffeinate -ims upstream-mlx/.venv/bin/python night3.py      # about 7 h
+upstream-mlx/.venv/bin/python analyze_night3.py              # prints and writes night3/analysis.json
 ```
 
 ## When it finishes
